@@ -55,8 +55,10 @@ disable-pg16:
 install-postgres:
   cmd.run:
     - name: |
+{% if pillar['OS'] != 'redhat10' %}
         dnf module -y disable postgresql
         dnf clean all
+{% endif %}
 {% if (pillar['subtype'] == 'Docker' or pillar['OS'] == 'redhat9' or pillar['OS'] == 'redhat10' ) %}
         dnf -y remove postgresql11-server postgresql11 postgresql11-devel
 {% else %}
@@ -456,24 +458,24 @@ psycopg2-rhel89-py311-hue-link-2:
     - name: ln -s /usr/local/lib64/python3.11/site-packages/psycopg2-2.9.3-py3.11.egg-info /usr/lib64/python3.11/site-packages/psycopg2-2.9.3-py3.11.egg-info
     - onlyif: ls -la /usr/local/lib64/python3.11/site-packages/psycopg2-2.9.3-py3.11.egg-info
 
-# RHEL 8 / 9 + Python 3.12
-psycopg2-rhel89-py312:
+# RHEL 8 / 9 / 10 + Python 3.12
+psycopg2-rhel8910-py312:
   pip.installed:
     - name: psycopg2==2.9.3
     - bin_env: /usr/local/bin/pip3.12
     - onlyif: ls -la /usr/lib64/python3.12/site-packages
 
-psycopg2-rhel89-py312-verify:
+psycopg2-rhel8910-py312-verify:
   cmd.run:
     - name: /usr/local/bin/pip3.12 show psycopg2
     - onlyif: ls -la /usr/lib64/python3.12/site-packages
 
-psycopg2-rhel89-py312-hue-link:
+psycopg2-rhel8910-py312-hue-link:
   cmd.run:
     - name: ln -s /usr/local/lib64/python3.12/site-packages/psycopg2 /usr/lib64/python3.12/site-packages/psycopg2
     - onlyif: ls -la /usr/local/lib64/python3.12/site-packages/psycopg2
 
-psycopg2-rhel89-py312-hue-link-2:
+psycopg2-rhel8910-py312-hue-link-2:
   cmd.run:
     - name: ln -s /usr/local/lib64/python3.12/site-packages/psycopg2-2.9.3-py3.12.egg-info /usr/lib64/python3.12/site-packages/psycopg2-2.9.3-py3.12.egg-info
     - onlyif: ls -la /usr/local/lib64/python3.12/site-packages/psycopg2-2.9.3-py3.12.egg-info

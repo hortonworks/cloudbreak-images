@@ -6,12 +6,9 @@ if [[ -z "$TAGS" ]]; then
     TAGS="{}"
 fi
 
-if [[ "$OS" == "redhat8" || "$OS" == "redhat9" ]]; then
-    FIPSMODE=enabled
-    fips-mode-setup --is-enabled || FIPSMODE=disabled
-
-    TAGS=$(echo $TAGS | jq --arg fipsmode $FIPSMODE -r '. + {"fips-mode": $fipsmode}')
-fi
+FIPSMODE=enabled
+fips-mode-setup --is-enabled || FIPSMODE=disabled
+TAGS=$(echo $TAGS | jq --arg fipsmode $FIPSMODE -r '. + {"fips-mode": $fipsmode}')
 
 if [ -f /var/log/hardening ]; then
     HARDENING=$(cat /var/log/hardening)

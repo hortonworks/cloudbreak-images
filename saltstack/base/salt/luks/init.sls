@@ -77,4 +77,8 @@
 install_aws_encryption_sdk_cli:
   pip.installed:
     - name: aws-encryption-sdk-cli
+  {% if pillar['OS'] == 'redhat10' %}
+    - bin_env: /usr/local/bin/pip3.12
+  {% else %}
     - bin_env: /usr/local/bin/pip3.11
+  {% endif %}

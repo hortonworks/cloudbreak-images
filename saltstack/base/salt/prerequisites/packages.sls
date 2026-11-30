@@ -24,6 +24,14 @@ remove_unused_rhel_packages:
       - insights-client
       # Enforces automatic updates that can end up destabilizing the instance
       - dnf-automatic
+      # Causes problems on Azure because of CVEs and we don't use these anyway
+      - subscription-manager-cockpit
+      - cockpit-packagekit
+      - rhsm-icons
+      - webkit2gtk3-jsc
+      - PackageKit
+{% endif %}
+
 
 packages_install:
   pkg.installed:
@@ -38,14 +46,18 @@ packages_install:
   {% endif %}
       - wget
       - tar
+      - zip
       - unzip
       - curl
       - net-tools
       - git
+      - autoconf
+      - automake
+      - gcc
+      - ruby
   {% if pillar['OS'] == 'redhat8' %}
       - iptables
   {% endif %}
-      - ruby
       - snappy
       - cloud-utils-growpart
       - bind-utils
@@ -59,6 +71,9 @@ packages_install:
       - cryptsetup
   {% endif %}
       - nvme-cli
+  {% if salt['environ.get']('CLOUD_PROVIDER') == 'Azure' and (pillar['OS'] == 'redhat10' or (pillar['OS'] == 'redhat9' and salt['environ.get']('RHEL_VERSION') == '9.8')) %}
+      - azure-vm-utils
+  {% endif %}
   {% if salt['environ.get']('CLOUD_PROVIDER') == 'Openstack' %}
       - glibc-langpack-en
   {% endif %}

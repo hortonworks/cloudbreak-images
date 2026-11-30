@@ -40,7 +40,6 @@ function install_with_yum() {
   if [ "${OS}" == "redhat8" ] ; then
     yum install -y redhat-lsb-core
   fi
-  yum groupinstall -y 'Development Tools'
   
   install_python_pip
   
@@ -168,7 +167,6 @@ EOF
 
 function redhat9_update_python39() {
   echo "Installing python3-devel (the rest should be already installed in case of RHEL9)..."
-  #yum update -y python3
   dnf install -y python3-devel
 
   echo PYTHON39=$(dnf list installed | grep ^python3\\. | grep -oi " [^\s]* " | xargs) >> /tmp/python_install.properties
@@ -246,11 +244,20 @@ function redhat10_update_python312() {
 
   # Update PIP and enable global logging
   /usr/bin/python3 -m pip install -U pip
-  /usr/bin/python3 -m pip config set global.log /var/log/pip39.log
+  /usr/bin/python3 -m pip config set global.log /var/log/pip312.log
 
   # General required dependency
   /usr/bin/python3 -m pip install --ignore-installed packaging
   /usr/bin/python3 -m pip install virtualenv
+
+  # We need to create this "hack", because Saltstack's pip.installed only accepts a pip/pip3
+  # wrapper, but apparently can't call "python3 -m pip", so without this, we can't install
+  # packages to the non-default python3 installation.
+  cat <<EOF >/usr/local/bin/pip3.12
+#!/bin/bash
+/usr/bin/python3.12 -m pip "\$@"
+EOF
+  chmod +x /usr/local/bin/pip3.12
 }
 
 

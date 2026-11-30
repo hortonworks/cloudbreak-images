@@ -76,7 +76,8 @@
     "pyzmq_version": "{{ env `PYZMQ_VERSION` }}",
     "aws_instance_type": "{{ env `AWS_INSTANCE_TYPE` }}",
     "azure_instance_type": "Standard_D8d_v5",
-    "gcp_instance_type": "n1-standard-8",
+    "gcp_instance_type": "n2-standard-16",
+    "gcp_disk_type": "pd-ssd",
     "aws_source_ami": "{{ env `AWS_SOURCE_AMI` }}",
     "aws_gov_source_ami": "{{ env `AWS_GOV_SOURCE_AMI` }}",
     "aws_ami_regions": "{{ env `AWS_AMI_REGIONS` }}",
@@ -693,11 +694,12 @@
       "subnetwork": "{{user `subnet_id`}}",
       "image_name": "{{user `image_name`}}",
       "disk_size": "{{user `image_size`}}",
+      "disk_type": "{{user `gcp_disk_type`}}",
       "state_timeout": "15m",
       "disk_attachment": [
         {
           "volume_size": 50,
-          "volume_type": "pd-standard",
+          "volume_type": "{{user `gcp_disk_type`}}",
           "device_name": "tmp"
         }
       ],
@@ -741,11 +743,12 @@
       "subnetwork": "{{user `subnet_id`}}",
       "image_name": "{{user `image_name`}}",
       "disk_size": "{{user `image_size`}}",
+      "disk_type": "{{user `gcp_disk_type`}}",
       "state_timeout": "15m",
       "disk_attachment": [
         {
           "volume_size": 50,
-          "volume_type": "pd-standard",
+          "volume_type": "{{user `gcp_disk_type`}}",
           "device_name": "tmp"
         }
       ],
@@ -1225,7 +1228,8 @@
         "ARCHITECTURE={{user `architecture`}}",
         "SALT_PATH={{user `salt_path`}}",
         "CLOUD_PROVIDER={{ user `cloud_provider` }}",
-        "IMAGE_TYPE={{ user `image_type` }}"
+        "IMAGE_TYPE={{ user `image_type` }}",
+        "STACK_VERSION={{user `stack_version`}}"
       ],
       "execute_command": "chmod +x {{ .Path }}; sudo {{ .Vars }} {{ .Path }}",
       "remote_folder": "/opt/packer/validation-scripts"
