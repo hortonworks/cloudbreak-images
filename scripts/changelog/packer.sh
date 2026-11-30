@@ -116,7 +116,7 @@ cleanup_azure() {
 
 packer_in_container() {
   local dockerOpts=""
-  local packerFile="./scripts/changelog/packer.json"
+  local packerFile="./scripts/changelog/packer.pkr.hcl"
   PACKER_VERSION="1.8.3"
 
   if [[ "$GCP_ACCOUNT_FILE" ]]; then

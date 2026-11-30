@@ -2,7 +2,7 @@
 
 packer_in_container() {
   local dockerOpts=""
-  local packerFile="./scripts/sparseimage/packer.json"
+  local packerFile="./scripts/sparseimage/packer.pkr.hcl"
   : "${PACKER_VERSION:="1.4.2"}"
   echo "Using Packer version $PACKER_VERSION"
 
