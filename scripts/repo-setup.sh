@@ -56,7 +56,9 @@ function update_yum_repos() {
 
 function enable_epel_repository() {
 
-  if [ "${OS}" == "redhat9" ] ; then
+  if [ "${OS}" == "redhat10" ] ; then
+    dnf install -y https://dl.fedoraproject.org/pub/epel/epel-release-latest-10.noarch.rpm
+  elif [ "${OS}" == "redhat9" ] ; then
     dnf install -y https://dl.fedoraproject.org/pub/epel/epel-release-latest-9.noarch.rpm
   elif [ "${OS}" == "redhat8" ] ; then
     dnf install -y https://dl.fedoraproject.org/pub/epel/epel-release-latest-8.noarch.rpm

@@ -14,6 +14,7 @@ include:
   - {{ slspath }}.subscription-manager
   - {{ slspath }}.repository
   - {{ slspath }}.packages
+  - {{ slspath }}.autossh
   - {{ slspath }}.sudo
   - {{ slspath }}.disable_ipv6
 {% if pillar['subtype'] != 'Docker' %}

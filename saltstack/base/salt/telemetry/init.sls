@@ -25,8 +25,8 @@ install_cdp_infra_tools_packages:
   {% endif %}
 {% endif %}
 {% if salt['environ.get']('INCLUDE_FLUENT') == "Yes" %}
-  {% if pillar['OS'] != 'redhat9' %}
-      - redhat-lsb-core # this will install redhat-lsb-core which is required for fluent (but not on RHEL 9 as it's not available there!)
+  {% if pillar['OS'] == 'redhat8' %}
+      - redhat-lsb-core # this will install redhat-lsb-core which is required for fluent on RHEL 8
   {% endif %}
   {% if salt['environ.get']('IMAGE_TYPE') == 'runtime' and salt['environ.get']('STACK_VERSION').split('.') | map('int') | list <= '7.3.1'.split('.') | map('int') | list %}
       - cdp-logging-agent: 1.3.10_b1

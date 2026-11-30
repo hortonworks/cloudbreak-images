@@ -63,7 +63,6 @@ packages_install:
       - glibc-langpack-en
   {% endif %}
       - openssl
-      - autossh
       - ipa-client
       - openldap
       - openldap-clients

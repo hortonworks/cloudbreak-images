@@ -491,7 +491,7 @@ build-gc-redhat9:
 	GIT_TAG=$(GIT_TAG) \
 	./scripts/packer.sh build -color=false -only=gc-redhat9 $(PACKER_OPTS)
 
-build-gc-redhat9:
+build-gc-redhat10:
 	@ METADATA_FILENAME_POSTFIX=$(METADATA_FILENAME_POSTFIX)
 	$(ENVS) \
 	OS=redhat10 \

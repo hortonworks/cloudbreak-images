@@ -26,10 +26,8 @@ function highstate {
   echo "Done running highstate: final." 
 }
 
-if [[ "${OS}" == "redhat8" || "${OS}" == "redhat9" ]] ; then
-  RHEL_VERSION=$(cat /etc/redhat-release | grep -oP "[0-9\.]*")
-  export RHEL_VERSION=${RHEL_VERSION/.0/}
-fi
+RHEL_VERSION=$(cat /etc/redhat-release | grep -oP "[0-9\.]*")
+export RHEL_VERSION=${RHEL_VERSION/.0/}
 
 echo "Running validation and cleanup"
 highstate "final"
