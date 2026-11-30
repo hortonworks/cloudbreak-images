@@ -5,7 +5,7 @@ function version { echo "$@" | awk -F. '{ printf("%d%03d%03d%03d\n", $1,$2,$3,$4
 
 packer_in_container() {
   local dockerOpts=""
-  local packerFile="packer.json"
+  local packerFile="packer.pkr.hcl"
   : "${PACKER_VERSION:="1.10.2"}"
   echo "Using Packer version $PACKER_VERSION"
 
@@ -49,9 +49,17 @@ packer_in_container() {
     echo "Postprocessors are enabled"
   else
     echo "Postprocessors are disabled"
-    rm -fv packer_no_pp.json
-    jq 'del(."post-processors")' packer.json > packer_no_pp.json
-    packerFile="packer_no_pp.json"
+    rm -fv packer_no_pp.pkr.hcl
+    awk '
+      /^  post-processor / { inpp=1; depth=0 }
+      inpp {
+        depth += gsub(/{/, "{") - gsub(/}/, "}")
+        if (depth <= 0) inpp=0
+        next
+      }
+      { print }
+    ' packer.pkr.hcl > packer_no_pp.pkr.hcl
+    packerFile="packer_no_pp.pkr.hcl"
   fi
 
   # Jumpgate Agent
