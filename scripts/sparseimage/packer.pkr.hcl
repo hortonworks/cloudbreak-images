@@ -1,3 +1,12 @@
+packer {
+  required_plugins {
+    amazon = {
+      version = ">= 1.0"
+      source  = "github.com/hashicorp/amazon"
+    }
+  }
+}
+
 variable "aws_subnet_id" {
   type    = string
   default = env("AWS_SUBNET_ID")

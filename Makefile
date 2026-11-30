@@ -313,7 +313,7 @@ build-openstack-redhat9:
 	OPENSTACK_AUTH_URL=$(OPENSTACK_AUTH_URL) \
 	ATLAS_ARTIFACT_TYPE=Openstack \
 	SALT_INSTALL_OS=redhat \
-	./scripts/packer.sh build -only=openstack-redhat9 $(PACKER_OPTS)
+	./scripts/packer.sh build -only=openstack.openstack-redhat9 $(PACKER_OPTS)
 	IMAGE_NAME=$(IMAGE_NAME) \
 	OPENSTACK_AUTH_URL=$(OPENSTACK_AUTH_URL) \
 	OPENSTACK_REGION_NAME=$(OPENSTACK_REGION_NAME) \
@@ -335,7 +335,7 @@ build-aws-centos7-base:
 	GIT_REV=$(GIT_REV) \
 	GIT_BRANCH=$(GIT_BRANCH) \
 	GIT_TAG=$(GIT_TAG) \
-	./scripts/packer.sh build -color=false -only=aws-centos7 $(PACKER_OPTS)
+	./scripts/packer.sh build -color=false -only=amazon-ebs.aws-centos7 $(PACKER_OPTS)
 
 build-aws-centos7:
 	@ METADATA_FILENAME_POSTFIX=$(METADATA_FILENAME_POSTFIX) make build-aws-centos7-base
@@ -362,7 +362,7 @@ build-aws-redhat8:
 	GIT_REV=$(GIT_REV) \
 	GIT_BRANCH=$(GIT_BRANCH) \
 	GIT_TAG=$(GIT_TAG) \
-	./scripts/packer.sh build -color=false -only=aws-redhat8 $(PACKER_OPTS)
+	./scripts/packer.sh build -color=false -only=amazon-ebs.aws-redhat8 $(PACKER_OPTS)
 
 build-aws-redhat9:
 	$(ENVS) \
@@ -377,7 +377,7 @@ build-aws-redhat9:
 	GIT_REV=$(GIT_REV) \
 	GIT_BRANCH=$(GIT_BRANCH) \
 	GIT_TAG=$(GIT_TAG) \
-	./scripts/packer.sh build -color=false -only=aws-redhat9 $(PACKER_OPTS)
+	./scripts/packer.sh build -color=false -only=amazon-ebs.aws-redhat9 $(PACKER_OPTS)
 
 build-azure-redhat8:
 	$(ENVS) \
@@ -395,7 +395,7 @@ build-azure-redhat8:
 	GIT_REV=$(GIT_REV) \
 	GIT_BRANCH=$(GIT_BRANCH) \
 	GIT_TAG=$(GIT_TAG) \
-	./scripts/packer.sh build -color=false -only=arm-redhat8 $(PACKER_OPTS)
+	./scripts/packer.sh build -color=false -only=azure-arm.arm-redhat8 $(PACKER_OPTS)
 ifeq ($(AZURE_INITIAL_COPY),true)
 	TRACE=1 AZURE_STORAGE_ACCOUNTS=$(AZURE_BUILD_STORAGE_ACCOUNT) ./scripts/azure-managed-image-to-blob.sh
 endif
@@ -416,7 +416,7 @@ build-azure-redhat9:
 	GIT_REV=$(GIT_REV) \
 	GIT_BRANCH=$(GIT_BRANCH) \
 	GIT_TAG=$(GIT_TAG) \
-	./scripts/packer.sh build -color=false -only=arm-redhat9 $(PACKER_OPTS)
+	./scripts/packer.sh build -color=false -only=azure-arm.arm-redhat9 $(PACKER_OPTS)
 ifeq ($(AZURE_INITIAL_COPY),true)
 	TRACE=1 AZURE_STORAGE_ACCOUNTS=$(AZURE_BUILD_STORAGE_ACCOUNT) ./scripts/azure-managed-image-to-blob.sh
 endif
@@ -434,7 +434,7 @@ build-gc-redhat8:
 	GIT_REV=$(GIT_REV) \
 	GIT_BRANCH=$(GIT_BRANCH) \
 	GIT_TAG=$(GIT_TAG) \
-	./scripts/packer.sh build -color=false -only=gc-redhat8 $(PACKER_OPTS)
+	./scripts/packer.sh build -color=false -only=googlecompute.gc-redhat8 $(PACKER_OPTS)
 
 build-gc-redhat9:
 	@ METADATA_FILENAME_POSTFIX=$(METADATA_FILENAME_POSTFIX)
@@ -449,7 +449,7 @@ build-gc-redhat9:
 	GIT_REV=$(GIT_REV) \
 	GIT_BRANCH=$(GIT_BRANCH) \
 	GIT_TAG=$(GIT_TAG) \
-	./scripts/packer.sh build -color=false -only=gc-redhat9 $(PACKER_OPTS)
+	./scripts/packer.sh build -color=false -only=googlecompute.gc-redhat9 $(PACKER_OPTS)
 
 copy-aws-images:
 	docker run -i --rm \
@@ -480,7 +480,7 @@ build-aws-gov-redhat8:
 	GIT_BRANCH=$(GIT_BRANCH) \
 	GIT_TAG=$(GIT_TAG) \
 	PACKER_VERSION="1.8.3" \
-	./scripts/packer.sh build -color=false -only=aws-gov-redhat8 $(PACKER_OPTS)
+	./scripts/packer.sh build -color=false -only=amazon-ebs.aws-gov-redhat8 $(PACKER_OPTS)
 
 build-aws-gov-redhat9:
 	$(ENVS) \
@@ -495,7 +495,7 @@ build-aws-gov-redhat9:
 	GIT_BRANCH=$(GIT_BRANCH) \
 	GIT_TAG=$(GIT_TAG) \
 	PACKER_VERSION="1.8.3" \
-	./scripts/packer.sh build -color=false -only=aws-gov-redhat9 $(PACKER_OPTS)
+	./scripts/packer.sh build -color=false -only=amazon-ebs.aws-gov-redhat9 $(PACKER_OPTS)
 
 copy-aws-gov-images:
 	docker run -i --rm \
@@ -534,7 +534,7 @@ build-gc-centos7:
 	GIT_REV=$(GIT_REV) \
 	GIT_BRANCH=$(GIT_BRANCH) \
 	GIT_TAG=$(GIT_TAG) \
-	./scripts/packer.sh build -color=false -only=gc-centos7 $(PACKER_OPTS)
+	./scripts/packer.sh build -color=false -only=googlecompute.gc-centos7 $(PACKER_OPTS)
 
 build-azure-centos7:
 	$(ENVS) \
@@ -552,7 +552,7 @@ build-azure-centos7:
 	GIT_REV=$(GIT_REV) \
 	GIT_BRANCH=$(GIT_BRANCH) \
 	GIT_TAG=$(GIT_TAG) \
-	./scripts/packer.sh build -color=false -only=arm-centos7 $(PACKER_OPTS)
+	./scripts/packer.sh build -color=false -only=azure-arm.arm-centos7 $(PACKER_OPTS)
 ifeq ($(AZURE_INITIAL_COPY),true)
 	TRACE=1 AZURE_STORAGE_ACCOUNTS=$(AZURE_BUILD_STORAGE_ACCOUNT) ./scripts/azure-copy.sh
 endif
@@ -573,7 +573,7 @@ build-azure-redhat7:
 	GIT_REV=$(GIT_REV) \
 	GIT_BRANCH=$(GIT_BRANCH) \
 	GIT_TAG=$(GIT_TAG) \
-	./scripts/packer.sh build -color=false -only=arm-redhat7 $(PACKER_OPTS)
+	./scripts/packer.sh build -color=false -only=azure-arm.arm-redhat7 $(PACKER_OPTS)
 ifeq ($(AZURE_INITIAL_COPY),true)
 	TRACE=1 AZURE_STORAGE_ACCOUNTS=$(AZURE_BUILD_STORAGE_ACCOUNT) ./scripts/azure-copy.sh
 endif
@@ -586,7 +586,7 @@ ifdef SOURCE_IMAGE
 	IMAGE_UUID=$(IMAGE_UUID) \
 	SOURCE_IMAGE=$(SOURCE_IMAGE) \
 	AWS_INSTANCE_TYPE=$(AWS_INSTANCE_TYPE) \
-	./scripts/changelog/packer.sh build -color=false -only=aws-centos7 -force $(PACKER_OPTS)
+	./scripts/changelog/packer.sh build -color=false -only=amazon-ebs.aws-centos7 -force $(PACKER_OPTS)
 endif
 endif
 
@@ -598,7 +598,7 @@ ifdef SOURCE_IMAGE
 	IMAGE_UUID=$(IMAGE_UUID) \
 	SOURCE_IMAGE=$(SOURCE_IMAGE) \
 	AWS_INSTANCE_TYPE=$(AWS_INSTANCE_TYPE) \
-	./scripts/changelog/packer.sh build -color=false -only=aws-redhat8 -force $(PACKER_OPTS)
+	./scripts/changelog/packer.sh build -color=false -only=amazon-ebs.aws-redhat8 -force $(PACKER_OPTS)
 endif
 endif
 
@@ -610,7 +610,7 @@ ifdef SOURCE_IMAGE
 	IMAGE_UUID=$(IMAGE_UUID) \
 	SOURCE_IMAGE=$(SOURCE_IMAGE) \
 	AWS_INSTANCE_TYPE=$(AWS_INSTANCE_TYPE) \
-	./scripts/changelog/packer.sh build -color=false -only=aws-redhat9 -force $(PACKER_OPTS)
+	./scripts/changelog/packer.sh build -color=false -only=amazon-ebs.aws-redhat9 -force $(PACKER_OPTS)
 endif
 endif
 
@@ -621,7 +621,7 @@ ifdef SOURCE_IMAGE
 	OS=centos \
 	IMAGE_UUID=$(IMAGE_UUID) \
 	SOURCE_IMAGE=$(SOURCE_IMAGE) \
-	./scripts/changelog/packer.sh build -color=false -only=arm-centos7 -force $(PACKER_OPTS)
+	./scripts/changelog/packer.sh build -color=false -only=azure-arm.arm-centos7 -force $(PACKER_OPTS)
 endif
 endif
 
@@ -637,7 +637,7 @@ ifdef SOURCE_IMAGE
 	IMAGE_UUID=$(IMAGE_UUID) \
 	SOURCE_IMAGE=$(SOURCE_IMAGE) \
 	PLAN_NAME=$(PLAN_NAME) \
-	./scripts/changelog/packer.sh build -color=false -only=arm-redhat8 -force $(PACKER_OPTS)
+	./scripts/changelog/packer.sh build -color=false -only=azure-arm.arm-redhat8 -force $(PACKER_OPTS)
 endif
 endif
 
@@ -653,7 +653,7 @@ ifdef SOURCE_IMAGE
 	IMAGE_UUID=$(IMAGE_UUID) \
 	SOURCE_IMAGE=$(SOURCE_IMAGE) \
 	PLAN_NAME=$(PLAN_NAME) \
-	./scripts/changelog/packer.sh build -color=false -only=arm-redhat9 -force $(PACKER_OPTS)
+	./scripts/changelog/packer.sh build -color=false -only=azure-arm.arm-redhat9 -force $(PACKER_OPTS)
 endif
 endif
 
@@ -667,7 +667,7 @@ ifdef SOURCE_IMAGE
 	GCP_STORAGE_BUNDLE=$(GCP_STORAGE_BUNDLE) \
 	GCP_STORAGE_BUNDLE_LOG=$(GCP_STORAGE_BUNDLE_LOG) \
 	STACK_VERSION=$(STACK_VERSION) \
-	./scripts/changelog/packer.sh build -color=false -only=gc-centos7 -force $(PACKER_OPTS)
+	./scripts/changelog/packer.sh build -color=false -only=googlecompute.gc-centos7 -force $(PACKER_OPTS)
 endif
 endif
 
@@ -681,7 +681,7 @@ ifdef SOURCE_IMAGE
 	GCP_STORAGE_BUNDLE=$(GCP_STORAGE_BUNDLE) \
 	GCP_STORAGE_BUNDLE_LOG=$(GCP_STORAGE_BUNDLE_LOG) \
 	STACK_VERSION=$(STACK_VERSION) \
-	./scripts/changelog/packer.sh build -color=false -only=gc-redhat8 -force $(PACKER_OPTS)
+	./scripts/changelog/packer.sh build -color=false -only=googlecompute.gc-redhat8 -force $(PACKER_OPTS)
 endif
 endif
 
@@ -695,7 +695,7 @@ ifdef SOURCE_IMAGE
 	GCP_STORAGE_BUNDLE=$(GCP_STORAGE_BUNDLE) \
 	GCP_STORAGE_BUNDLE_LOG=$(GCP_STORAGE_BUNDLE_LOG) \
 	STACK_VERSION=$(STACK_VERSION) \
-	./scripts/changelog/packer.sh build -color=false -only=gc-redhat9 -force $(PACKER_OPTS)
+	./scripts/changelog/packer.sh build -color=false -only=googlecompute.gc-redhat9 -force $(PACKER_OPTS)
 endif
 endif
 
@@ -707,7 +707,7 @@ ifdef SOURCE_IMAGE
 	IMAGE_UUID=$(IMAGE_UUID) \
 	SOURCE_IMAGE=$(SOURCE_IMAGE) \
 	AWS_INSTANCE_TYPE=$(AWS_INSTANCE_TYPE) \
-	./scripts/changelog/packer.sh build -color=false -only=aws-gov-redhat8 -force $(PACKER_OPTS)
+	./scripts/changelog/packer.sh build -color=false -only=amazon-ebs.aws-gov-redhat8 -force $(PACKER_OPTS)
 endif
 endif
 
@@ -719,7 +719,7 @@ ifdef SOURCE_IMAGE
 	IMAGE_UUID=$(IMAGE_UUID) \
 	SOURCE_IMAGE=$(SOURCE_IMAGE) \
 	AWS_INSTANCE_TYPE=$(AWS_INSTANCE_TYPE) \
-	./scripts/changelog/packer.sh build -color=false -only=aws-gov-redhat9 -force $(PACKER_OPTS)
+	./scripts/changelog/packer.sh build -color=false -only=amazon-ebs.aws-gov-redhat9 -force $(PACKER_OPTS)
 endif
 endif
 

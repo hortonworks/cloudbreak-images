@@ -117,7 +117,7 @@ cleanup_azure() {
 packer_in_container() {
   local dockerOpts=""
   local packerFile="./scripts/changelog/packer.pkr.hcl"
-  PACKER_VERSION="1.8.3"
+  PACKER_VERSION="1.11.2"
 
   if [[ "$GCP_ACCOUNT_FILE" ]]; then
     dockerOpts="$dockerOpts -v $GCP_ACCOUNT_FILE:$GCP_ACCOUNT_FILE"
@@ -155,13 +155,16 @@ packer_in_container() {
     -e AWS_SNAPSHOT_GROUPS=$AWS_SNAPSHOT_GROUPS \
     -e PLAN_NAME=$PLAN_NAME \
     -e MANAGED_SOURCE_IMAGE_NAME=$MANAGED_SOURCE_IMAGE_NAME \
+    -e PACKER_VERSION=$PACKER_VERSION \
     -e TMPDIR=/var/tmp/ \
     -e CLOUDERA_ROOT_CA \
     -v /var/run/docker.sock:/var/run/docker.sock \
     -v $PWD:$PWD \
     -w $PWD \
     $dockerOpts \
-    hashicorp/packer:$PACKER_VERSION "$@" $packerFile
+    --entrypoint /bin/bash \
+    hashicorp/packer:$PACKER_VERSION \
+    -c "./scripts/packer-command.sh $* $packerFile"
 }
 
 main() {

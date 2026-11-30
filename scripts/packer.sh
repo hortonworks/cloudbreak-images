@@ -6,7 +6,7 @@ function version { echo "$@" | awk -F. '{ printf("%d%03d%03d%03d\n", $1,$2,$3,$4
 packer_in_container() {
   local dockerOpts=""
   local packerFile="packer.pkr.hcl"
-  : "${PACKER_VERSION:="1.10.2"}"
+  : "${PACKER_VERSION:="1.11.2"}"
   echo "Using Packer version $PACKER_VERSION"
 
   if [[ "$ARCHITECTURE" == "arm64" ]]; then
