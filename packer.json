@@ -868,7 +868,8 @@
       "execute_command": "chmod +x {{ .Path }}; sudo {{ .Vars }} {{ .Path }}",
       "expect_disconnect": true,
       "environment_vars": [
-        "FIPS_MODE={{user `fips_mode`}}"
+        "FIPS_MODE={{user `fips_mode`}}",
+        "OS={{user `os`}}"
       ],
       "remote_folder": "/opt/packer/provision-scripts"
     },
@@ -1229,7 +1230,8 @@
         "SALT_PATH={{user `salt_path`}}",
         "CLOUD_PROVIDER={{ user `cloud_provider` }}",
         "IMAGE_TYPE={{ user `image_type` }}",
-        "STACK_VERSION={{user `stack_version`}}"
+        "STACK_VERSION={{user `stack_version`}}",
+        "FIPS_MODE={{user `fips_mode`}}"
       ],
       "execute_command": "chmod +x {{ .Path }}; sudo {{ .Vars }} {{ .Path }}",
       "remote_folder": "/opt/packer/validation-scripts"

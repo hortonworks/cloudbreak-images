@@ -17,3 +17,13 @@
 {{ check_version('rhel9_check_os', 'RHEL9 OS', 'os-version', '9.8', actual_version, True, True) }}
 {% endif %}
 {% endif %}
+
+# FIPS builds must end with kernel FIPS mode enabled in the final image.
+# RHEL 10 has no fips-mode-setup tool, so the kernel FIPS sysctl is checked directly
+# (it is also the signal fips-mode-setup --is-enabled reports on RHEL 8/9).
+# CentOS 7 is exempt: its FIPS kernel signals FIPS via the fips=1 kernel cmdline instead.
+{% if salt['environ.get']('FIPS_MODE') == 'true' and salt['environ.get']('OS').startswith('redhat') %}
+check_fips_mode:
+  cmd.run:
+    - name: test "$(cat /proc/sys/kernel/fips_enabled 2>/dev/null)" = "1"
+{% endif %}
