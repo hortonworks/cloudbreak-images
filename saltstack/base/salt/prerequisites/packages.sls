@@ -30,8 +30,6 @@ remove_unused_rhel_packages:
       - rhsm-icons
       - webkit2gtk3-jsc
       - PackageKit
-{% endif %}
-
 
 packages_install:
   pkg.installed:
@@ -50,10 +48,6 @@ packages_install:
       - unzip
       - curl
       - net-tools
-      - git
-      - autoconf
-      - automake
-      - gcc
       - ruby
   {% if pillar['OS'] == 'redhat8' %}
       - iptables

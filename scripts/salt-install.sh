@@ -263,7 +263,8 @@ EOF
 
 function install_python_pip() {
   
-  yum install -y openldap-devel
+  # These are needed here because some Python packages get installed from source during Salt installation
+  dnf install -y openldap-devel make git autoconf automake gcc
   
   if [ "${OS}" == "redhat10" ] ; then
     redhat10_update_python312
