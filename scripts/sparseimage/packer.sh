@@ -2,8 +2,8 @@
 
 packer_in_container() {
   local dockerOpts=""
-  local packerFile="./scripts/sparseimage/packer.json"
-  : "${PACKER_VERSION:="1.4.2"}"
+  local packerFile="./scripts/sparseimage/packer.pkr.hcl"
+  : "${PACKER_VERSION:="1.11.2"}"
   echo "Using Packer version $PACKER_VERSION"
 
   # Figure out the AMI of the previous build
@@ -58,6 +58,7 @@ packer_in_container() {
     -e AWS_MAX_ATTEMPTS=3000 \
     -e AWS_TIMEOUT_SECONDS=3000 \
     -e PACKER_LOG=$PACKER_LOG \
+    -e PACKER_VERSION=$PACKER_VERSION \
     -e METADATA_FILENAME_POSTFIX="$METADATA_FILENAME_POSTFIX" \
     -e IMAGE_UUID="$IMAGE_UUID" \
     -e CLOUDERA_ROOT_CA \
@@ -65,7 +66,9 @@ packer_in_container() {
     -v $PWD:$PWD \
     -w $PWD \
     $dockerOpts \
-    hashicorp/packer:$PACKER_VERSION "$@" $packerFile
+    --entrypoint /bin/bash \
+    hashicorp/packer:$PACKER_VERSION \
+    -c "./scripts/packer-command.sh $* $packerFile"
 }
 
 main() {

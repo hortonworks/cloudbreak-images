@@ -16,7 +16,8 @@ build.sh
 .*
 !.dockerignore
 !.github
-packer_no_pp.json
+packer_no_pp.pkr.hcl
+packer_plugins.lock.hcl
 test-folder
 *.code-workspace
 scripts/images_in_regions

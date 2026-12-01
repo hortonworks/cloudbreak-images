@@ -5,21 +5,11 @@ BUILD_ARGS="$@"
 
 function version { echo "$@" | awk -F. '{ printf("%d%03d%03d%03d\n", $1,$2,$3,$4); }'; }
 
-if [ "$(version "$PACKER_VERSION")" -ge "$(version "1.10.0")" ]; then
-  # from v1.10.0 Packer is not bundled with plugins
-  if [ "$CLOUD_PROVIDER" == "AWS" ] || [ "$CLOUD_PROVIDER" == "AWS_GOV" ]; then
-    PLUGIN="github.com/hashicorp/amazon"
-  elif [ "$CLOUD_PROVIDER" == "Azure" ]; then
-    PLUGIN="github.com/hashicorp/azure"
-  elif [ "$CLOUD_PROVIDER" == "GCP" ]; then
-    PLUGIN="github.com/hashicorp/googlecompute"
-  elif [ "$CLOUD_PROVIDER" == "Openstack" ]; then
-    PLUGIN="github.com/hashicorp/openstack"
-  fi
-
-  if [ -n "$PLUGIN" ]; then
-    packer plugins install $PLUGIN
-  fi
+if [ "$(version "$PACKER_VERSION")" -ge "$(version "1.11.0")" ]; then
+  # from v1.11.0 Packer can install the plugins declared in the
+  # template's required_plugins block (the template file is always
+  # the last argument)
+  packer init "${@: -1}"
 fi
 
 packer $BUILD_ARGS
