@@ -147,104 +147,104 @@ install-postgres14:
 {% endif %}
 
 pgsql-ld-conf:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/share/postgresql-{{ pg_default_version }}-libs.conf
+  cmd.run:
+    - name: alternatives --set pgsql-ld-conf /usr/pgsql-{{ pg_default_version }}/share/postgresql-{{ pg_default_version }}-libs.conf
 
 pgsql-psql:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/bin/psql
+  cmd.run:
+    - name: alternatives --set pgsql-psql /usr/pgsql-{{ pg_default_version }}/bin/psql
 
 pgsql-clusterdb:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/bin/clusterdb
+  cmd.run:
+    - name: alternatives --set pgsql-clusterdb /usr/pgsql-{{ pg_default_version }}/bin/clusterdb
 
 pgsql-createdb:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/bin/createdb
+  cmd.run:
+    - name: alternatives --set pgsql-createdb /usr/pgsql-{{ pg_default_version }}/bin/createdb
 
 pgsql-createuser:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/bin/createuser
+  cmd.run:
+    - name: alternatives --set pgsql-createuser /usr/pgsql-{{ pg_default_version }}/bin/createuser
 
 pgsql-dropdb:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/bin/dropdb
+  cmd.run:
+    - name: alternatives --set pgsql-dropdb /usr/pgsql-{{ pg_default_version }}/bin/dropdb
 
 pgsql-dropuser:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/bin/dropuser
+  cmd.run:
+    - name: alternatives --set pgsql-dropuser /usr/pgsql-{{ pg_default_version }}/bin/dropuser
 
 pgsql-pg_basebackup:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/bin/pg_basebackup
+  cmd.run:
+    - name: alternatives --set pgsql-pg_basebackup /usr/pgsql-{{ pg_default_version }}/bin/pg_basebackup
 
 pgsql-pg_dump:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/bin/pg_dump
+  cmd.run:
+    - name: alternatives --set pgsql-pg_dump /usr/pgsql-{{ pg_default_version }}/bin/pg_dump
 
 pgsql-pg_dumpall:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/bin/pg_dumpall
+  cmd.run:
+    - name: alternatives --set pgsql-pg_dumpall /usr/pgsql-{{ pg_default_version }}/bin/pg_dumpall
 
 pgsql-pg_restore:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/bin/pg_restore
+  cmd.run:
+    - name: alternatives --set pgsql-pg_restore /usr/pgsql-{{ pg_default_version }}/bin/pg_restore
 
 pgsql-reindexdb:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/bin/reindexdb
+  cmd.run:
+    - name: alternatives --set pgsql-reindexdb /usr/pgsql-{{ pg_default_version }}/bin/reindexdb
 
 pgsql-vacuumdb:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/bin/vacuumdb
+  cmd.run:
+    - name: alternatives --set pgsql-vacuumdb /usr/pgsql-{{ pg_default_version }}/bin/vacuumdb
 
 pgsql-clusterdbman:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/share/man/man1/clusterdb.1
+  cmd.run:
+    - name: alternatives --set pgsql-clusterdbman /usr/pgsql-{{ pg_default_version }}/share/man/man1/clusterdb.1
 
 pgsql-createdbman:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/share/man/man1/createdb.1
+  cmd.run:
+    - name: alternatives --set pgsql-createdbman /usr/pgsql-{{ pg_default_version }}/share/man/man1/createdb.1
 
 pgsql-createuserman:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/share/man/man1/createuser.1
+  cmd.run:
+    - name: alternatives --set pgsql-createuserman /usr/pgsql-{{ pg_default_version }}/share/man/man1/createuser.1
 
 pgsql-dropdbman:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/share/man/man1/dropdb.1
+  cmd.run:
+    - name: alternatives --set pgsql-dropdbman /usr/pgsql-{{ pg_default_version }}/share/man/man1/dropdb.1
 
 pgsql-dropuserman:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/share/man/man1/dropuser.1
+  cmd.run:
+    - name: alternatives --set pgsql-dropuserman /usr/pgsql-{{ pg_default_version }}/share/man/man1/dropuser.1
 
 pgsql-pg_basebackupman:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/share/man/man1/pg_basebackup.1
+  cmd.run:
+    - name: alternatives --set pgsql-pg_basebackupman /usr/pgsql-{{ pg_default_version }}/share/man/man1/pg_basebackup.1
 
 pgsql-pg_dumpman:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/share/man/man1/pg_dump.1
+  cmd.run:
+    - name: alternatives --set pgsql-pg_dumpman /usr/pgsql-{{ pg_default_version }}/share/man/man1/pg_dump.1
 
 pgsql-pg_dumpallman:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/share/man/man1/pg_dumpall.1
+  cmd.run:
+    - name: alternatives --set pgsql-pg_dumpallman /usr/pgsql-{{ pg_default_version }}/share/man/man1/pg_dumpall.1
 
 pgsql-pg_restoreman:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/share/man/man1/pg_restore.1
+  cmd.run:
+    - name: alternatives --set pgsql-pg_restoreman /usr/pgsql-{{ pg_default_version }}/share/man/man1/pg_restore.1
 
 pgsql-psqlman:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/share/man/man1/psql.1
+  cmd.run:
+    - name: alternatives --set pgsql-psqlman /usr/pgsql-{{ pg_default_version }}/share/man/man1/psql.1
 
 pgsql-reindexdbman:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/share/man/man1/reindexdb.1
+  cmd.run:
+    - name: alternatives --set pgsql-reindexdbman /usr/pgsql-{{ pg_default_version }}/share/man/man1/reindexdb.1
 
 pgsql-vacuumdbman:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/share/man/man1/vacuumdb.1
+  cmd.run:
+    - name: alternatives --set pgsql-vacuumdbman /usr/pgsql-{{ pg_default_version }}/share/man/man1/vacuumdb.1
 
 /usr/bin/initdb:
   file.symlink:
