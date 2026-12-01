@@ -16,8 +16,8 @@ config_unbound_server:
 # CB-30897 / CB-33549: RHEL 9 unbound ships unbound-local-root.conf which activates an
 # auth-zone "." (local root copy). auth-zone outranks our forward-zones, so the node-local
 # caching forwarder answers root queries locally instead of forwarding to the VPC resolver,
-# breaking resolution of internal-only TLDs. Affects all cloud providers on RHEL 9, not just GCP.
-{% if salt['environ.get']('OS') == 'redhat9' %}
+# breaking resolution of internal-only TLDs. Affects all cloud providers on RHEL 9/10, not just GCP.
+{% if salt['environ.get']('OS') == 'redhat9' or salt['environ.get']('OS') == 'redhat10' %}
 config_unbound_for_rhel9:
   file.absent:
     - name: /etc/unbound/conf.d/unbound-local-root.conf

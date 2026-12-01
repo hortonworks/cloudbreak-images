@@ -6,7 +6,10 @@ AZURE_IMAGE_PUBLISHER=$1
 AZURE_IMAGE_OFFER=$2
 AZURE_IMAGE_SKU=$3
 
-docker run -i --rm \
+if [[ "${AZURE_IMAGE_SKU}" == "10-lvm" ]]; then
+  echo "10.2.2026102709" # We need this hardcoded, because having the "latest" pulls in non-LTS versions too...
+else
+  docker run -i --rm \
     -v $PWD:/work \
     -w /work \
     -e TRACE=$TRACE \
@@ -19,4 +22,5 @@ docker run -i --rm \
     --entrypoint azure-get-latest-vm-image-version \
     docker-sandbox.infra.cloudera.com/cloudbreak-tools/cloudbreak-azure-cli-tools:1.26.0 1>&2
 
-cat azure_get_latest_vm_image_version.out
+  cat azure_get_latest_vm_image_version.out
+fi

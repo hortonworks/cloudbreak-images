@@ -32,16 +32,24 @@ packer_in_container() {
 
   : ${STACK_TYPE:=CDH}
 
+  # Old RHEL 8 based Runtime or base images
   export DEFAULT_JAVA_MAJOR_VERSION=8
-  if [ -n "$STACK_VERSION" ] && [ $(version $STACK_VERSION) -gt $(version "7.3.0") ]; then
+  # RHEL 8 ARM64 based Runtime or base images
+  if [[ "$OS" == "redhat8" && "$ARCHITECTURE" == "arm64" ]]; then
     export DEFAULT_JAVA_MAJOR_VERSION=17
-  fi
-  # Apparently our ARM64 images always go with JDK 17 as the default, even for FreeIPA and base images
-  if [[ "$ARCHITECTURE" == "arm64" ]]; then
-    export DEFAULT_JAVA_MAJOR_VERSION=17
-  fi
   # RHEL 9 has no support for JDK 8, not even for base images
-  if [[ "$OS" == "redhat9" ]]; then
+  elif [[ "$OS" == "redhat9" ]]; then
+    export DEFAULT_JAVA_MAJOR_VERSION=17
+  # RHEL 10 has no support for JDK 8 or 17, not even for base images
+  elif [[ "$OS" == "redhat10" ]]; then
+    export DEFAULT_JAVA_MAJOR_VERSION=21
+  fi
+
+  # RHEL 9 + Runtime 7.3.6 (transitional combo)
+  if [ -n "$STACK_VERSION" ] && [ $(version $STACK_VERSION) -gt $(version "7.3.5") ]; then
+    export DEFAULT_JAVA_MAJOR_VERSION=21
+  # RHEL 8 + Runtime 7.3.1 (transitional combo)
+  elif [ -n "$STACK_VERSION" ] && [ $(version $STACK_VERSION) -gt $(version "7.3.0") ]; then
     export DEFAULT_JAVA_MAJOR_VERSION=17
   fi
 
@@ -79,6 +87,7 @@ packer_in_container() {
   case "$OS" in
     "redhat8") OSPART="el8" ;;
     "redhat9") OSPART="el9" ;;
+    "redhat10") OSPART="el10" ;;
   esac
 
   case "$ARCHITECTURE" in

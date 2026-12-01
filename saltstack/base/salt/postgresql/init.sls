@@ -1,4 +1,4 @@
-{% if pillar['OS'] == 'redhat8' or pillar['OS'] == 'redhat9' %}
+{% if pillar['OS'] == 'redhat8' or pillar['OS'] == 'redhat9' or pillar['OS'] == 'redhat10' %}
 
 {% set postgres_install_flags = '' %}
 {% if salt['environ.get']('ARCHITECTURE') == 'arm64' %}
@@ -31,7 +31,9 @@
 install-postgres-all-in-one-repo:
   pkg.installed:
     - sources:
-{% if pillar['OS'] == 'redhat9' %}
+{% if pillar['OS'] == 'redhat10' %}
+      - pgdg-redhat-repo: https://download.postgresql.org/pub/repos/yum/reporpms/EL-10-{{ grains['osarch'] }}/pgdg-redhat-repo-latest.noarch.rpm
+{% elif pillar['OS'] == 'redhat9' %}
       - pgdg-redhat-repo: https://download.postgresql.org/pub/repos/yum/reporpms/EL-9-{{ grains['osarch'] }}/pgdg-redhat-repo-latest.noarch.rpm
 {% else %}
       - pgdg-redhat-repo: https://download.postgresql.org/pub/repos/yum/reporpms/EL-8-{{ grains['osarch'] }}/pgdg-redhat-repo-latest.noarch.rpm
@@ -53,15 +55,17 @@ disable-pg16:
 install-postgres:
   cmd.run:
     - name: |
+{% if pillar['OS'] != 'redhat10' %}
         dnf module -y disable postgresql
         dnf clean all
-{% if (pillar['subtype'] == 'Docker' or pillar['OS'] == 'redhat9') %}
+{% endif %}
+{% if (pillar['subtype'] == 'Docker' or pillar['OS'] == 'redhat9' or pillar['OS'] == 'redhat10' ) %}
         dnf -y remove postgresql11-server postgresql11 postgresql11-devel
 {% else %}
         dnf -y install postgresql11-server postgresql11 postgresql11-devel {{ postgres_install_flags }}
 {% endif %}
         dnf -y install postgresql14-server postgresql14 postgresql14-devel {{ postgres_install_flags }}
-{% if (pillar['OS'] == 'redhat8' and salt['environ.get']('RHEL_VERSION') == '8.10') or pillar['OS'] == 'redhat9' %}
+{% if (pillar['OS'] == 'redhat8' and salt['environ.get']('RHEL_VERSION') == '8.10') or pillar['OS'] == 'redhat9' or pillar['OS'] == 'redhat10' %}
         dnf -y install postgresql17-server postgresql17 postgresql17-devel {{ postgres_install_flags }}
 {% endif %}
     - failhard: True
@@ -75,7 +79,7 @@ timeoutstop-postgres-ycloud:
 {% set version = salt['environ.get']('STACK_VERSION') %}
 {% if version and version.split('.') | map('int') | list >= [7, 3, 2] %}
   {% set pg_default_version = '17' %}
-{% elif pillar['OS'] == 'redhat9' %}
+{% elif pillar['OS'] == 'redhat9' or pillar['OS'] == 'redhat10' %}
   {% set pg_default_version = '17' %}
 {% else %}
   {% set pg_default_version = '14' %}
@@ -143,104 +147,104 @@ install-postgres14:
 {% endif %}
 
 pgsql-ld-conf:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/share/postgresql-{{ pg_default_version }}-libs.conf
+  cmd.run:
+    - name: alternatives --set pgsql-ld-conf /usr/pgsql-{{ pg_default_version }}/share/postgresql-{{ pg_default_version }}-libs.conf
 
 pgsql-psql:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/bin/psql
+  cmd.run:
+    - name: alternatives --set pgsql-psql /usr/pgsql-{{ pg_default_version }}/bin/psql
 
 pgsql-clusterdb:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/bin/clusterdb
+  cmd.run:
+    - name: alternatives --set pgsql-clusterdb /usr/pgsql-{{ pg_default_version }}/bin/clusterdb
 
 pgsql-createdb:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/bin/createdb
+  cmd.run:
+    - name: alternatives --set pgsql-createdb /usr/pgsql-{{ pg_default_version }}/bin/createdb
 
 pgsql-createuser:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/bin/createuser
+  cmd.run:
+    - name: alternatives --set pgsql-createuser /usr/pgsql-{{ pg_default_version }}/bin/createuser
 
 pgsql-dropdb:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/bin/dropdb
+  cmd.run:
+    - name: alternatives --set pgsql-dropdb /usr/pgsql-{{ pg_default_version }}/bin/dropdb
 
 pgsql-dropuser:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/bin/dropuser
+  cmd.run:
+    - name: alternatives --set pgsql-dropuser /usr/pgsql-{{ pg_default_version }}/bin/dropuser
 
 pgsql-pg_basebackup:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/bin/pg_basebackup
+  cmd.run:
+    - name: alternatives --set pgsql-pg_basebackup /usr/pgsql-{{ pg_default_version }}/bin/pg_basebackup
 
 pgsql-pg_dump:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/bin/pg_dump
+  cmd.run:
+    - name: alternatives --set pgsql-pg_dump /usr/pgsql-{{ pg_default_version }}/bin/pg_dump
 
 pgsql-pg_dumpall:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/bin/pg_dumpall
+  cmd.run:
+    - name: alternatives --set pgsql-pg_dumpall /usr/pgsql-{{ pg_default_version }}/bin/pg_dumpall
 
 pgsql-pg_restore:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/bin/pg_restore
+  cmd.run:
+    - name: alternatives --set pgsql-pg_restore /usr/pgsql-{{ pg_default_version }}/bin/pg_restore
 
 pgsql-reindexdb:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/bin/reindexdb
+  cmd.run:
+    - name: alternatives --set pgsql-reindexdb /usr/pgsql-{{ pg_default_version }}/bin/reindexdb
 
 pgsql-vacuumdb:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/bin/vacuumdb
+  cmd.run:
+    - name: alternatives --set pgsql-vacuumdb /usr/pgsql-{{ pg_default_version }}/bin/vacuumdb
 
 pgsql-clusterdbman:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/share/man/man1/clusterdb.1
+  cmd.run:
+    - name: alternatives --set pgsql-clusterdbman /usr/pgsql-{{ pg_default_version }}/share/man/man1/clusterdb.1
 
 pgsql-createdbman:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/share/man/man1/createdb.1
+  cmd.run:
+    - name: alternatives --set pgsql-createdbman /usr/pgsql-{{ pg_default_version }}/share/man/man1/createdb.1
 
 pgsql-createuserman:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/share/man/man1/createuser.1
+  cmd.run:
+    - name: alternatives --set pgsql-createuserman /usr/pgsql-{{ pg_default_version }}/share/man/man1/createuser.1
 
 pgsql-dropdbman:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/share/man/man1/dropdb.1
+  cmd.run:
+    - name: alternatives --set pgsql-dropdbman /usr/pgsql-{{ pg_default_version }}/share/man/man1/dropdb.1
 
 pgsql-dropuserman:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/share/man/man1/dropuser.1
+  cmd.run:
+    - name: alternatives --set pgsql-dropuserman /usr/pgsql-{{ pg_default_version }}/share/man/man1/dropuser.1
 
 pgsql-pg_basebackupman:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/share/man/man1/pg_basebackup.1
+  cmd.run:
+    - name: alternatives --set pgsql-pg_basebackupman /usr/pgsql-{{ pg_default_version }}/share/man/man1/pg_basebackup.1
 
 pgsql-pg_dumpman:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/share/man/man1/pg_dump.1
+  cmd.run:
+    - name: alternatives --set pgsql-pg_dumpman /usr/pgsql-{{ pg_default_version }}/share/man/man1/pg_dump.1
 
 pgsql-pg_dumpallman:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/share/man/man1/pg_dumpall.1
+  cmd.run:
+    - name: alternatives --set pgsql-pg_dumpallman /usr/pgsql-{{ pg_default_version }}/share/man/man1/pg_dumpall.1
 
 pgsql-pg_restoreman:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/share/man/man1/pg_restore.1
+  cmd.run:
+    - name: alternatives --set pgsql-pg_restoreman /usr/pgsql-{{ pg_default_version }}/share/man/man1/pg_restore.1
 
 pgsql-psqlman:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/share/man/man1/psql.1
+  cmd.run:
+    - name: alternatives --set pgsql-psqlman /usr/pgsql-{{ pg_default_version }}/share/man/man1/psql.1
 
 pgsql-reindexdbman:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/share/man/man1/reindexdb.1
+  cmd.run:
+    - name: alternatives --set pgsql-reindexdbman /usr/pgsql-{{ pg_default_version }}/share/man/man1/reindexdb.1
 
 pgsql-vacuumdbman:
-  alternatives.set:
-    - path: /usr/pgsql-{{ pg_default_version }}/share/man/man1/vacuumdb.1
+  cmd.run:
+    - name: alternatives --set pgsql-vacuumdbman /usr/pgsql-{{ pg_default_version }}/share/man/man1/vacuumdb.1
 
 /usr/bin/initdb:
   file.symlink:
@@ -248,7 +252,7 @@ pgsql-vacuumdbman:
     - target: /usr/pgsql-{{ pg_default_version }}/bin/initdb
     - force: True
 
-{% if pillar['OS'] == 'redhat8' or pillar['OS'] == 'redhat9' %}
+{% if pillar['OS'] == 'redhat8' or pillar['OS'] == 'redhat9' or pillar['OS'] == 'redhat10' %}
 
 init-pg-database:
   cmd.run:
@@ -299,14 +303,14 @@ reenable-postgres:
 {% if pillar['subtype'] != 'Docker' %}
 start-postgresql:
   service.running:
-{% if pillar['OS'] == 'redhat8' or pillar['OS'] == 'redhat9' %}
+{% if pillar['OS'] == 'redhat8' or pillar['OS'] == 'redhat9' or pillar['OS'] == 'redhat10' %}
     - name: postgresql-{{ pg_default_version }}
 {% else %}
     - name: postgresql
 {% endif %}
 log-postgres-service-status:
   cmd.run:
-{% if pillar['OS'] == 'redhat8' or pillar['OS'] == 'redhat9' %}
+{% if pillar['OS'] == 'redhat8' or pillar['OS'] == 'redhat9' or pillar['OS'] == 'redhat10' %}
     - name: systemctl status postgresql-{{ pg_default_version }}.service
 {% else %}
     - name: systemctl status postgresql.service
@@ -333,7 +337,7 @@ configure-listen-address:
 {% if pillar['subtype'] != 'Docker' %}
 stop-postgresql:
   service.dead:
-{% if pillar['OS'] == 'redhat8' or pillar['OS'] == 'redhat9' %}
+{% if pillar['OS'] == 'redhat8' or pillar['OS'] == 'redhat9' or pillar['OS'] == 'redhat10' %}
     - name: postgresql-{{ pg_default_version }}
     - enable: False
 {% else %}
@@ -454,24 +458,24 @@ psycopg2-rhel89-py311-hue-link-2:
     - name: ln -s /usr/local/lib64/python3.11/site-packages/psycopg2-2.9.3-py3.11.egg-info /usr/lib64/python3.11/site-packages/psycopg2-2.9.3-py3.11.egg-info
     - onlyif: ls -la /usr/local/lib64/python3.11/site-packages/psycopg2-2.9.3-py3.11.egg-info
 
-# RHEL 8 / 9 + Python 3.12
-psycopg2-rhel89-py312:
+# RHEL 8 / 9 / 10 + Python 3.12
+psycopg2-rhel8910-py312:
   pip.installed:
     - name: psycopg2==2.9.3
     - bin_env: /usr/local/bin/pip3.12
     - onlyif: ls -la /usr/lib64/python3.12/site-packages
 
-psycopg2-rhel89-py312-verify:
+psycopg2-rhel8910-py312-verify:
   cmd.run:
     - name: /usr/local/bin/pip3.12 show psycopg2
     - onlyif: ls -la /usr/lib64/python3.12/site-packages
 
-psycopg2-rhel89-py312-hue-link:
+psycopg2-rhel8910-py312-hue-link:
   cmd.run:
     - name: ln -s /usr/local/lib64/python3.12/site-packages/psycopg2 /usr/lib64/python3.12/site-packages/psycopg2
     - onlyif: ls -la /usr/local/lib64/python3.12/site-packages/psycopg2
 
-psycopg2-rhel89-py312-hue-link-2:
+psycopg2-rhel8910-py312-hue-link-2:
   cmd.run:
     - name: ln -s /usr/local/lib64/python3.12/site-packages/psycopg2-2.9.3-py3.12.egg-info /usr/lib64/python3.12/site-packages/psycopg2-2.9.3-py3.12.egg-info
     - onlyif: ls -la /usr/local/lib64/python3.12/site-packages/psycopg2-2.9.3-py3.12.egg-info

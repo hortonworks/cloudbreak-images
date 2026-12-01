@@ -1,7 +1,7 @@
 install_py3createtorrent:
   pip.installed:
     - name: py3createtorrent
-    - bin_env: /usr/local/bin/pip3.11
+    - bin_env: /usr/local/bin/pip3.12
 
 install_cdh:
   cmd.script:

@@ -6,12 +6,15 @@ if [[ -z "$TAGS" ]]; then
     TAGS="{}"
 fi
 
-if [[ "$OS" == "redhat8" || "$OS" == "redhat9" ]]; then
-    FIPSMODE=enabled
+FIPSMODE=enabled
+# RHEL 10 has no fips-mode-setup tool, so check the kernel FIPS sysctl directly
+# (the same signal fips-mode-setup --is-enabled reports on RHEL 8/9)
+if [ "${OS}" == "redhat10" ]; then
+    [ "$(cat /proc/sys/kernel/fips_enabled 2>/dev/null)" == "1" ] || FIPSMODE=disabled
+else
     fips-mode-setup --is-enabled || FIPSMODE=disabled
-
-    TAGS=$(echo $TAGS | jq --arg fipsmode $FIPSMODE -r '. + {"fips-mode": $fipsmode}')
 fi
+TAGS=$(echo $TAGS | jq --arg fipsmode $FIPSMODE -r '. + {"fips-mode": $fipsmode}')
 
 if [ -f /var/log/hardening ]; then
     HARDENING=$(cat /var/log/hardening)

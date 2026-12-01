@@ -1,12 +1,5 @@
 {%if pillar['subtype'] != 'Docker' %}
 
-install_prerequisites:
-  pkg.installed:
-    - pkgs: 
-      - autoconf
-      - automake
-      - gcc
-
 clone_corkscrew:
   git.latest:
     - name: https://github.com/bryanpkc/corkscrew.git
@@ -26,7 +19,7 @@ create_corkscrew_softlink:
   cmd.run:
     - name: ln -s /usr/local/bin/corkscrew /usr/bin/corkscrew
 
-{% elif pillar['OS'] == 'redhat8' or pillar['OS'] == 'redhat9' %}
+{% elif pillar['OS'] == 'redhat8' or pillar['OS'] == 'redhat9' or pillar['OS'] == 'redhat10' %}
 
 download_corkscrew_from_s3:
   cmd.run:
