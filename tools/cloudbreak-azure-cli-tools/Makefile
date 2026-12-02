@@ -1,14 +1,14 @@
-VERSION=1.30.0
+VERSION=1.31.0
 REPOSITORY=cloudbreak-tools/cloudbreak-azure-cli-tools
 PLATFORMS=linux/amd64,linux/arm64
 
 .PHONY: build build-dev release release-dev dev-all
 
 build:
-	docker build --platform $(PLATFORMS) -t $(REPOSITORY):$(VERSION) .
+	docker build --no-cache --platform $(PLATFORMS) -t $(REPOSITORY):$(VERSION) .
 
 build-dev:
-	docker build --platform $(PLATFORMS) -t $(REPOSITORY):dev .
+	docker build --no-cache --platform $(PLATFORMS) -t $(REPOSITORY):dev .
 
 release:
 	docker tag $(REPOSITORY):$(VERSION) docker-sandbox.infra.cloudera.com/$(REPOSITORY):$(VERSION)
