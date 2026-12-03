@@ -30,6 +30,9 @@ docker run -i --rm \
     -e AZURE_STORAGE_ACCOUNTS="$AZURE_STORAGE_ACCOUNTS" \
     -e AZURE_IMAGE_NAME="$AZURE_IMAGE_NAME" \
     -e AZURE_HYPER_V_GENERATION="$AZURE_HYPER_V_GENERATION" \
+    -e AZURE_ACG_PUBLISH="$AZURE_ACG_PUBLISH" \
+    -e AZURE_ACG_NAME="$AZURE_ACG_NAME" \
+    -e AZURE_ACG_RG="$AZURE_ACG_RG" \
     --entrypoint azure-managed-image-to-blob \
-    docker-sandbox.infra.cloudera.com/cloudbreak-tools/cloudbreak-azure-cli-tools:1.30.0
+    docker-sandbox.infra.cloudera.com/cloudbreak-tools/cloudbreak-azure-cli-tools:1.31.0
 
