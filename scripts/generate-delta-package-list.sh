@@ -325,11 +325,6 @@ function contains() {
 echo "Trying to collect installed packages on ${SALT_INSTALL_OS}"
 
 case ${SALT_INSTALL_OS} in
-
-  centos)
-    export PATH=$PATH:/opt/rh/rh-python38/root/usr/local/bin:/opt/rh/rh-python38/root/usr/bin
-    execute
-    ;;
   redhat)
     execute
     ;;

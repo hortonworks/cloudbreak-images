@@ -5,6 +5,10 @@
 : ${AZURE_IMAGE_NAME?= required}
 : ${ARM_STORAGE_ACCOUNT?= required}
 
+: ${AZURE_ACG_PUBLISH:=false}
+: ${AZURE_ACG_NAME:=cldrwestus}
+: ${AZURE_ACG_RG:=cldrwestus}
+
 set -ex -o pipefail
 
 debug() {
@@ -33,10 +37,51 @@ azure_set_vars() {
     DEST_KEY=$(_azure_get_account_key $ARM_STORAGE_ACCOUNT) || exit 1
     RG_LOCATION=$(az group show --name ${ARM_STORAGE_ACCOUNT} --query location -o tsv) || exit 1
     MANAGED_IMAGE_ID=$(az image list -g $ARM_STORAGE_ACCOUNT --query "[?name=='$AZURE_IMAGE_NAME'].id" -o tsv) || exit 1
-    GALLERY_IMAGE_VERSION=1.0.0
-    GALLERY_NAME=${ARM_STORAGE_ACCOUNT}_gallery
-    IMAGE_DEF_NAME=temp_${AZURE_IMAGE_NAME}
     DISK_SNAPSHOT_NAME=${AZURE_IMAGE_NAME}-snapshot
+
+    if _azure_acg_publish_enabled; then
+        _azure_set_permanent_gallery_vars
+    else
+        GALLERY_RG=${ARM_STORAGE_ACCOUNT}
+        GALLERY_NAME=${ARM_STORAGE_ACCOUNT}_gallery
+        IMAGE_DEF_NAME=temp_${AZURE_IMAGE_NAME}
+        GALLERY_IMAGE_VERSION=1.0.0
+    fi
+}
+
+_azure_acg_publish_enabled() {
+    [[ "$AZURE_ACG_PUBLISH" == "true" || "$AZURE_ACG_PUBLISH" == "1" ]]
+}
+
+# AZURE_IMAGE_NAME is either <prefix>-<epoch ms> or <prefix>-<stack>-<epoch ms>,
+# e.g. base-1796045899591 or cdp-733-1796049807843.
+# Definition: everything before the last dash + Hyper-V generation, e.g. cdp-733-V2
+# Version: <epoch / 1000>.<epoch % 1000>.0, e.g. 1796049807.843.0
+# Decode with: epoch = major * 1000 + minor
+# (each version part must fit into a 32-bit integer per Azure docs)
+_azure_set_permanent_gallery_vars() {
+    local image_prefix=${AZURE_IMAGE_NAME%-*}
+    local image_epoch=${AZURE_IMAGE_NAME##*-}
+    local int32_max=2147483647
+
+    if [[ ! "$image_epoch" =~ ^[0-9]+$ ]]; then
+        echo "Cannot derive gallery image version from image name: ${AZURE_IMAGE_NAME}"
+        exit 1
+    fi
+
+    # 10# forces decimal, otherwise leading zeros would mean octal
+    local epoch_seconds=$((10#$image_epoch / 1000))
+    local epoch_millis=$((10#$image_epoch % 1000))
+
+    if (( epoch_seconds > int32_max )); then
+        echo "Gallery image version major part ${epoch_seconds} exceeds the 32-bit integer limit"
+        exit 1
+    fi
+
+    GALLERY_RG=${AZURE_ACG_RG}
+    GALLERY_NAME=${AZURE_ACG_NAME}
+    IMAGE_DEF_NAME=${image_prefix}-V${AZURE_HYPER_V_GENERATION}
+    GALLERY_IMAGE_VERSION=${epoch_seconds}.${epoch_millis}.0
 }
 
 azure_wait_for_blob_copy_to_finish() {
@@ -101,21 +146,33 @@ azure_turn_managed_disk_into_blob() {
 
     echo Managed image id: $MANAGED_IMAGE_ID
 
-    # Temp image definition with dummy values
-    az sig image-definition create --resource-group ${ARM_STORAGE_ACCOUNT} \
-    --gallery-name $GALLERY_NAME \
-    --gallery-image-definition $IMAGE_DEF_NAME \
-    --hyper-v-generation V${AZURE_HYPER_V_GENERATION} \
-    --os-type Linux --os-state generalized --publisher Cloudera --offer Cloudbreak --sku ${AZURE_IMAGE_NAME}
+    if _azure_acg_publish_enabled; then
+        # Permanent image definition is shared between builds, create it only once
+        if ! az sig image-definition show --resource-group ${GALLERY_RG} \
+            --gallery-name $GALLERY_NAME \
+            --gallery-image-definition $IMAGE_DEF_NAME > /dev/null; then
+            _azure_create_image_definition ${IMAGE_DEF_NAME}
+        fi
+    else
+        # Temp image definition with dummy values
+        _azure_create_image_definition ${AZURE_IMAGE_NAME}
+    fi
+
+    # Permanent versions are tagged with the image name, so they can be looked up by it
+    local version_tags=()
+    if _azure_acg_publish_enabled; then
+        version_tags=(--tags "image_name=${AZURE_IMAGE_NAME}")
+    fi
 
     # Create version inside image-definition    
-    local version_ref=$(az sig image-version create --resource-group "${ARM_STORAGE_ACCOUNT}" \
+    local version_ref=$(az sig image-version create --resource-group "${GALLERY_RG}" \
         --gallery-name "${GALLERY_NAME}" \
         --gallery-image-definition "${IMAGE_DEF_NAME}" \
         --gallery-image-version "${GALLERY_IMAGE_VERSION}" \
         --target-regions "${RG_LOCATION}" \
         --replica-count 1 \
         --managed-image "${MANAGED_IMAGE_ID}" \
+        "${version_tags[@]}" \
         --query id -o tsv)
     
     echo Gallery image version reference: $version_ref
@@ -146,6 +203,16 @@ azure_turn_managed_disk_into_blob() {
     azure_copy_blob_with_retry "$disk_reference_url"
 }
 
+_azure_create_image_definition() {
+    declare sku=${1:?required: sku}
+
+    az sig image-definition create --resource-group ${GALLERY_RG} \
+    --gallery-name $GALLERY_NAME \
+    --gallery-image-definition $IMAGE_DEF_NAME \
+    --hyper-v-generation V${AZURE_HYPER_V_GENERATION} \
+    --os-type Linux --os-state generalized --publisher Cloudera --offer Cloudbreak --sku ${sku}
+}
+
 _azure_cleanup() {
     local exit_code=$?
 
@@ -165,17 +232,20 @@ _azure_cleanup() {
     az disk delete --resource-group ${ARM_STORAGE_ACCOUNT} \
         --name ${AZURE_IMAGE_NAME} -y || exit_code=1
 
-    if [[ -n "$GALLERY_IMAGE_VERSION" ]]; then
-        az sig image-version delete --resource-group ${ARM_STORAGE_ACCOUNT} \
-            --gallery-name $GALLERY_NAME \
-            --gallery-image-definition $IMAGE_DEF_NAME \
-            --gallery-image-version $GALLERY_IMAGE_VERSION || exit_code=1
-    fi
+    # Images published to the permanent gallery must be kept
+    if ! _azure_acg_publish_enabled; then
+        if [[ -n "$GALLERY_IMAGE_VERSION" ]]; then
+            az sig image-version delete --resource-group ${GALLERY_RG} \
+                --gallery-name $GALLERY_NAME \
+                --gallery-image-definition $IMAGE_DEF_NAME \
+                --gallery-image-version $GALLERY_IMAGE_VERSION || exit_code=1
+        fi
 
-    if [[ -n "$IMAGE_DEF_NAME" ]]; then
-        az sig image-definition delete --resource-group ${ARM_STORAGE_ACCOUNT} \
-            --gallery-name $GALLERY_NAME \
-            --gallery-image-definition $IMAGE_DEF_NAME || exit_code=1
+        if [[ -n "$IMAGE_DEF_NAME" ]]; then
+            az sig image-definition delete --resource-group ${GALLERY_RG} \
+                --gallery-name $GALLERY_NAME \
+                --gallery-image-definition $IMAGE_DEF_NAME || exit_code=1
+        fi
     fi
 
     az image delete --name ${AZURE_IMAGE_NAME} --resource-group "${ARM_STORAGE_ACCOUNT}" || exit_code=1

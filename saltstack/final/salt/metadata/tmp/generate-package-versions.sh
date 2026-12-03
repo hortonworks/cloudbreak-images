@@ -58,6 +58,7 @@ fi
 set_version_for_rpm_pkg "cdp-telemetry"
 set_version_for_rpm_pkg "cdp-logging-agent"
 set_version_for_rpm_pkg "cdp-request-signer"
+set_version_for_rpm_pkg "azure-vm-utils"
 
 if [[ -f "/opt/node_exporter/node_exporter" ]]; then
     node_exporter_version=$(/opt/node_exporter/node_exporter --version 2>&1 | grep -Po "version (\d+\.)+\d+" | cut -d ' ' -f2)
