@@ -46,7 +46,7 @@ print_allowed_pythons:
 {% set found_pythons = [] %}
 {% set found_python_paths = {} %}
 # Check for python binaries
-{% set python_binaries = salt['cmd.run']('find / -path "/boot" -prune -o -path "/dev" -prune -o -path "/proc" -prune -o -path "/run" -prune -o -path "/sys" -prune -o -path "/opt/cloudera" -prune -o -type f -executable -regextype posix-extended -regex ".*/python3\.[0-9]+$" -print 2>/dev/null', python_shell=True) %}
+{% set python_binaries = salt['cmd.run']('find / -path "/usr/lib64/google-cloud-sdk" -prune -o -path "/boot" -prune -o -path "/dev" -prune -o -path "/proc" -prune -o -path "/run" -prune -o -path "/sys" -prune -o -path "/opt/cloudera" -prune -o -type f -executable -regextype posix-extended -regex ".*/python3\.[0-9]+$" -print 2>/dev/null', python_shell=True) %}
 {% for binary in python_binaries.splitlines() %}
 {% set match = binary.split('/')[-1] | regex_search('^python(\\d+\\.\\d+)$') %}
 {% if match %}
