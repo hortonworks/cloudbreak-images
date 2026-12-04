@@ -44,12 +44,16 @@ print_allowed_pythons:
     - name: "Allowed python versions: {{ allowed_pythons | join(', ') }}."
 
 {% set found_pythons = [] %}
+{% set found_python_paths = {} %}
 # Check for python binaries
 {% set python_binaries = salt['cmd.run']('find / -path "/boot" -prune -o -path "/dev" -prune -o -path "/proc" -prune -o -path "/run" -prune -o -path "/sys" -prune -o -path "/opt/cloudera" -prune -o -type f -executable -regextype posix-extended -regex ".*/python3\.[0-9]+$" -print 2>/dev/null', python_shell=True) %}
 {% for binary in python_binaries.splitlines() %}
 {% set match = binary.split('/')[-1] | regex_search('^python(\\d+\\.\\d+)$') %}
-{% if match and match[0] not in found_pythons %}
+{% if match %}
+{% if match[0] not in found_pythons %}
 {% do found_pythons.append(match[0]) %}
+{% endif %}
+{% do found_python_paths.setdefault(match[0], []).append(binary) %}
 {% endif %}
 {% endfor %}
 
@@ -60,7 +64,11 @@ print_found_pythons:
 # Identify the unintended versions
 {% set unintended_pythons = found_pythons | reject('in', allowed_pythons) | list %}
 {% if unintended_pythons != [] %}
+{% set unintended_details = [] %}
+{% for version in unintended_pythons %}
+{% do unintended_details.append(version ~ ' (' ~ found_python_paths[version] | join(', ') ~ ')') %}
+{% endfor %}
 check_unintended_pythons:
   test.fail_without_changes:
-    - name: "Unintended Python interpreter {{ unintended_pythons | join(', ') }} found on the image (allowed: {{ allowed_pythons | join(', ') }}). Remove them, or install it deliberately with a psycopg2 driver and add it to the allowlist."
+    - name: "Unintended Python interpreter {{ unintended_details | join('; ') }} found on the image (allowed: {{ allowed_pythons | join(', ') }}). Remove them, or install it deliberately with a psycopg2 driver and add it to the allowlist."
 {% endif %}
