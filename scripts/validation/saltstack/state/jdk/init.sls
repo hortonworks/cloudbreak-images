@@ -17,6 +17,10 @@
 {% set expected_java_version = "17." %}
 {% endif %}
 
+{% if salt['environ.get']('IMAGE_TYPE') == 'base' and salt['environ.get']('OS') == 'redhat8' %}
+{% set expected_java_version = "17." %}
+{% endif %}
+
 {% if salt['environ.get']('IMAGE_TYPE') == 'runtime' and salt['environ.get']('STACK_VERSION') == '7.3.1' %}
 {% set expected_java_version = "17." %}
 {% endif %}
