@@ -1,0 +1,8 @@
+# PGDG dropped PostgreSQL 14 from pgdg-redhat-repo-latest after its EOL, so it is taken from the PGDG archive
+[pgdg14]
+name=PostgreSQL 14 (Archived) for RHEL {{ grains['osrelease'] }} - $basearch
+baseurl=https://yum-archive.postgresql.org/14/redhat/rhel-{{ grains['osrelease'] }}-$basearch
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+repo_gpgcheck=1
