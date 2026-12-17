@@ -36,6 +36,14 @@ install-postgres-all-in-one-repo:
 {% else %}
       - pgdg-redhat-repo: https://download.postgresql.org/pub/repos/yum/reporpms/EL-8-{{ grains['osarch'] }}/pgdg-redhat-repo-latest.noarch.rpm
 {% endif %}
+
+# pgdg-redhat-repo-latest no longer defines the pgdg14 repo since PostgreSQL 14 reached EOL
+/etc/yum.repos.d/pgdg14.repo:
+  file.managed:
+    - source: salt://postgresql/yum/postgres14-el.repo
+    - template: jinja
+    - require:
+      - pkg: install-postgres-all-in-one-repo
 {% endif %}
 
 disable-pg13:
@@ -53,6 +61,7 @@ disable-pg16:
 install-postgres:
   cmd.run:
     - name: |
+        set -e
         dnf module -y disable postgresql
         dnf clean all
 {% if (pillar['subtype'] == 'Docker' or pillar['OS'] == 'redhat9') %}

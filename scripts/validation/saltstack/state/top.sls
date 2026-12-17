@@ -6,4 +6,5 @@ validation:
     - python
 {% if not is_freeipa %}
     - jdk
+    - postgresql
 {% endif %}
