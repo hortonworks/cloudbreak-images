@@ -4,5 +4,9 @@ name=PostgreSQL 14 (Archived) for RHEL {{ grains['osrelease'] }} - $basearch
 baseurl=https://yum-archive.postgresql.org/14/redhat/rhel-{{ grains['osrelease'] }}-$basearch
 enabled=1
 gpgcheck=1
+{%- if grains['osarch'] == 'aarch64' %}
+gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-AARCH64-RHEL
+{%- else %}
 gpgkey=file:///etc/pki/rpm-gpg/PGDG-RPM-GPG-KEY-RHEL
+{%- endif %}
 repo_gpgcheck=1
