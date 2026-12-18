@@ -1,4 +1,4 @@
-VERSION=1.31.0
+VERSION=1.32.0
 REPOSITORY=cloudbreak-tools/cloudbreak-azure-cli-tools
 PLATFORMS=linux/amd64,linux/arm64
 
