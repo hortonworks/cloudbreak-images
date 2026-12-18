@@ -2,6 +2,39 @@
 
 set -ex -o pipefail
 
+AZURE_GALLERY_IMAGE_ID_FILE=azure_gallery_image_id
+
+azure_acg_publish_enabled() {
+  [[ "$AZURE_ACG_PUBLISH" == "true" || "$AZURE_ACG_PUBLISH" == "1" ]]
+}
+
+# Adds the gallery image version id to the metadata file which is pushed to the metadata repo,
+# the image catalog cli turns it into the "gallery" entry of the Azure images.
+add_gallery_image_to_metadata() {
+  if [[ ! -s "$AZURE_GALLERY_IMAGE_ID_FILE" ]]; then
+    echo "Gallery image version id file is missing or empty: ${AZURE_GALLERY_IMAGE_ID_FILE}"
+    exit 1
+  fi
+  local gallery_image_id metadata_file metadata_image_name
+  gallery_image_id=$(cat "$AZURE_GALLERY_IMAGE_ID_FILE")
+
+  metadata_file=$(ls -1tr *_manifest.json | tail -1 | sed "s/_manifest//")
+  if [[ ! -f "$metadata_file" ]]; then
+    echo "Metadata file not found: ${metadata_file}"
+    exit 1
+  fi
+
+  metadata_image_name=$(jq -r '.image_name' "$metadata_file")
+  if [[ "$metadata_image_name" != "$AZURE_IMAGE_NAME" ]]; then
+    echo "Metadata file ${metadata_file} belongs to image ${metadata_image_name} instead of ${AZURE_IMAGE_NAME}"
+    exit 1
+  fi
+
+  jq --arg gallery_image_id "$gallery_image_id" '. + {"azure_gallery_image": $gallery_image_id}' "$metadata_file" > "${metadata_file}.tmp"
+  mv "${metadata_file}.tmp" "$metadata_file"
+  echo "Gallery image version id added to ${metadata_file}: ${gallery_image_id}"
+}
+
 if [ -z "$AZURE_IMAGE_NAME" ]; then
   AZURE_IMAGE_NAME=$(ls *_manifest.json | grep -q -E '_[0-9]*_manifest.json' && ls *_manifest.json | sed 's/_[0-9]*_manifest.json//' || ls *_manifest.json | sed 's/_manifest.json//')
   if [ -z "$AZURE_IMAGE_NAME" ]; then
@@ -33,6 +66,10 @@ docker run -i --rm \
     -e AZURE_ACG_PUBLISH="$AZURE_ACG_PUBLISH" \
     -e AZURE_ACG_NAME="$AZURE_ACG_NAME" \
     -e AZURE_ACG_RG="$AZURE_ACG_RG" \
+    -e AZURE_GALLERY_IMAGE_ID_FILE="$AZURE_GALLERY_IMAGE_ID_FILE" \
     --entrypoint azure-managed-image-to-blob \
-    docker-sandbox.infra.cloudera.com/cloudbreak-tools/cloudbreak-azure-cli-tools:1.31.0
+    docker-sandbox.infra.cloudera.com/cloudbreak-tools/cloudbreak-azure-cli-tools:1.32.0
 
+if azure_acg_publish_enabled; then
+  add_gallery_image_to_metadata
+fi

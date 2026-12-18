@@ -8,6 +8,7 @@
 : ${AZURE_ACG_PUBLISH:=false}
 : ${AZURE_ACG_NAME:=cldrwestus}
 : ${AZURE_ACG_RG:=cldrwestus}
+: ${AZURE_GALLERY_IMAGE_ID_FILE:=azure_gallery_image_id}
 
 set -ex -o pipefail
 
@@ -177,6 +178,10 @@ azure_turn_managed_disk_into_blob() {
     
     echo Gallery image version reference: $version_ref
 
+    if _azure_acg_publish_enabled; then
+        _azure_save_gallery_image_id "${version_ref}"
+    fi
+
     local disk_id=$(az disk create --resource-group ${ARM_STORAGE_ACCOUNT} \
     --location $RG_LOCATION \
     --name ${AZURE_IMAGE_NAME} \
@@ -201,6 +206,17 @@ azure_turn_managed_disk_into_blob() {
     echo Disk reference url: $disk_reference_url
 
     azure_copy_blob_with_retry "$disk_reference_url"
+}
+
+_azure_save_gallery_image_id() {
+    declare version_ref=${1}
+
+    if [[ -z "$version_ref" ]]; then
+        echo "Gallery image version id is empty, cannot save it to ${AZURE_GALLERY_IMAGE_ID_FILE}"
+        exit 1
+    fi
+
+    echo "$version_ref" > "${AZURE_GALLERY_IMAGE_ID_FILE}"
 }
 
 _azure_create_image_definition() {
